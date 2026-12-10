@@ -55,19 +55,21 @@ class SafeDumper(OrderedDumperMixin, yaml.SafeDumper):
     """
 
 
-if not hasattr(yaml, "CDumper"):
-    if settings.ALLOW_NON_C_FALLBACK:
-        CDumper = Dumper
-else:
-
-    class CDumper(OrderedDumperMixin, yaml.CDumper):
-        __doc__ = doc_extension_Cversion
+_HAS_C_DUMPER = hasattr(yaml, "CDumper")
+_HAS_C_SAFE_DUMPER = hasattr(yaml, "CSafeDumper")
 
 
-if not hasattr(yaml, "CSafeDumper"):
-    if settings.ALLOW_NON_C_FALLBACK:
-        CSafeDumper = SafeDumper
-else:
+class CDumper(OrderedDumperMixin, yaml.CDumper if _HAS_C_DUMPER else yaml.Dumper):
+    __doc__ = doc_extension_Cversion
 
-    class CSafeDumper(OrderedDumperMixin, yaml.CSafeDumper):
-        __doc__ = doc_extension_Cversion
+    def __init__(self, *args, **kwargs):
+        settings.check_c_version("CDumper", available=_HAS_C_DUMPER)
+        super().__init__(*args, **kwargs)
+
+
+class CSafeDumper(OrderedDumperMixin, yaml.CSafeDumper if _HAS_C_SAFE_DUMPER else yaml.SafeDumper):
+    __doc__ = doc_extension_Cversion
+
+    def __init__(self, *args, **kwargs):
+        settings.check_c_version("CSafeDumper", available=_HAS_C_SAFE_DUMPER)
+        super().__init__(*args, **kwargs)

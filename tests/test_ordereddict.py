@@ -103,15 +103,15 @@ dumpers = [
 yaml_loaders = {
     yamlloader.ordereddict.Loader: yaml.Loader,
     yamlloader.ordereddict.SafeLoader: yaml.SafeLoader,
-    yamlloader.ordereddict.CLoader: yaml.CLoader,
-    yamlloader.ordereddict.CSafeLoader: yaml.CSafeLoader,
+    yamlloader.ordereddict.CLoader: getattr(yaml, "CLoader", yaml.Loader),
+    yamlloader.ordereddict.CSafeLoader: getattr(yaml, "CSafeLoader", yaml.SafeLoader),
 }
 
 yaml_dumpers = {
     yamlloader.ordereddict.Dumper: yaml.Dumper,
     yamlloader.ordereddict.SafeDumper: yaml.SafeDumper,
-    yamlloader.ordereddict.CDumper: yaml.CDumper,
-    yamlloader.ordereddict.CSafeDumper: yaml.CSafeDumper,
+    yamlloader.ordereddict.CDumper: getattr(yaml, "CDumper", yaml.Dumper),
+    yamlloader.ordereddict.CSafeDumper: getattr(yaml, "CSafeDumper", yaml.SafeDumper),
 }
 
 safe_loaders = [yamlloader.ordereddict.SafeLoader, yamlloader.ordereddict.CSafeLoader]

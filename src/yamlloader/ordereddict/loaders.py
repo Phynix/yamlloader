@@ -63,17 +63,17 @@ class SafeLoader(OrderedLoaderMixin, yaml.SafeLoader):
     pass
 
 
-if not hasattr(yaml, "CLoader") and settings.ALLOW_NON_C_FALLBACK:
-    yaml.CLoader = yaml.Loader
+_HAS_C_LOADER = hasattr(yaml, "CLoader")
+_HAS_C_SAFE_LOADER = hasattr(yaml, "CSafeLoader")
 
 
-class CLoader(OrderedLoaderMixin, yaml.CLoader):
-    pass
+class CLoader(OrderedLoaderMixin, yaml.CLoader if _HAS_C_LOADER else yaml.Loader):
+    def __init__(self, *args, **kwargs):
+        settings.check_c_version("CLoader", available=_HAS_C_LOADER)
+        super().__init__(*args, **kwargs)
 
 
-if not hasattr(yaml, "CSafeLoader") and settings.ALLOW_NON_C_FALLBACK:
-    yaml.CSafeLoader = yaml.SafeLoader
-
-
-class CSafeLoader(OrderedLoaderMixin, yaml.CSafeLoader):
-    pass
+class CSafeLoader(OrderedLoaderMixin, yaml.CSafeLoader if _HAS_C_SAFE_LOADER else yaml.SafeLoader):
+    def __init__(self, *args, **kwargs):
+        settings.check_c_version("CSafeLoader", available=_HAS_C_SAFE_LOADER)
+        super().__init__(*args, **kwargs)
